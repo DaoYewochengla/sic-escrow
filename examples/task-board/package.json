@@ -1,0 +1,9 @@
+{
+  "name": "sic-task-board",
+  "private": true,
+  "type": "module",
+  "description": "Read-only SIC task board. No dependencies; this file only marks the folder as ESM so the node test can import app.js.",
+  "scripts": {
+    "test": "node test/live-check.mjs"
+  }
+}

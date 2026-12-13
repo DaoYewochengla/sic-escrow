@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SIC task board — read-only, straight from Base mainnet</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 20px 60px; background: #0b0d10; color: #e6e8eb;
+         font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: .2px; }
+  .sub { color: #8b949e; margin: 0 0 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  select, button { background: #161b22; color: #e6e8eb; border: 1px solid #30363d;
+        border-radius: 8px; padding: 7px 10px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: #4b5563; }
+  #meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 14px; font-size: 12.5px; color: #9aa4af; }
+  #meta a { color: #79c0ff; text-decoration: none; }
+  .kv b { color: #e6e8eb; font-weight: 600; }
+  .status { font-size: 12.5px; padding: 8px 10px; border-radius: 8px; margin-bottom: 14px;
+            border: 1px solid #30363d; background: #11151a; color: #9aa4af; }
+  .status.ok { border-color: #1f6f43; background: #0d1c14; color: #7ee2a8; }
+  .status.err { border-color: #7d2c2c; background: #1c0f0f; color: #ff9b9b; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: #8b949e; font-size: 12px; text-transform: uppercase;
+       letter-spacing: .04em; padding: 8px 10px; border-bottom: 1px solid #21262d; }
+  td { padding: 9px 10px; border-bottom: 1px solid #161b22; vertical-align: top; }
+  tr.open { background: #0f1620; }
+  tr.open td:first-child { box-shadow: inset 3px 0 0 #2f81f7; }
+  tr.done td { color: #9aa4af; }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .unit { color: #6e7681; font-size: 11px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .dim { color: #6e7681; font-size: 11.5px; }
+  .center { text-align: center; padding: 24px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
+           border: 1px solid #30363d; white-space: nowrap; }
+  .s1 { color: #79c0ff; border-color: #1f4b7a; background: #0c1a26; }
+  .s2 { color: #d29922; border-color: #6b4a08; background: #1c1608; }
+  .s3 { color: #a371f7; border-color: #4c2889; background: #150f22; }
+  .s4 { color: #ff9b9b; border-color: #7d2c2c; background: #1c0f0f; }
+  .s5 { color: #7ee2a8; border-color: #1f6f43; background: #0d1c14; }
+  .s6, .s7, .s8 { color: #9aa4af; }
+  footer { margin-top: 22px; color: #6e7681; font-size: 12px; }
+  footer a { color: #79c0ff; text-decoration: none; }
+  @media (max-width: 720px) {
+    th:nth-child(4), td:nth-child(4), th:nth-child(7), td:nth-child(7) { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>SIC task board</h1>
+  <p class="sub">Read-only view of SIC escrow tasks on Base mainnet. No wallet, no keys, no backend.</p>
+
+  <div class="bar">
+    <select id="filter" aria-label="Filter by status">
+      <option value="all">All statuses</option>
+      <option value="open">Open / in progress</option>
+      <option value="Open">Open</option>
+      <option value="Assigned">Assigned</option>
+      <option value="Submitted">Submitted</option>
+      <option value="Disputed">Disputed</option>
+      <option value="Accepted">Accepted (paid)</option>
+      <option value="Refunded">Refunded</option>
+      <option value="Resolved">Resolved</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+    <button id="reload" type="button">Reload</button>
+  </div>
+
+  <div id="meta"></div>
+  <div id="status" class="status">starting…</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Task</th><th>Status</th><th>Amount</th><th>Deadline</th>
+        <th>Poster</th><th>Worker</th><th>specHash</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <footer>
+    Data read directly from <code>0x6a156bb1…a472</code> with JSON-RPC batches; figures are raw contract state, not a database copy.
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

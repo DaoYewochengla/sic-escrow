@@ -1,0 +1,236 @@
+{
+  "chainId": 84532,
+  "network": "Base Sepolia",
+  "date": "2026-12-13",
+  "escrowV04": "0x9366ebA43D7Ab1FC2d9B64AE4A1688Cb81e95100",
+  "mockUsdc": "0x7A260A7C3428604b60C96dF3088848A7B617a344",
+  "actors": {
+    "workerA": "0x79e022D309203518Edf0a4A53FE6015B9f6bec7D",
+    "workerB": "0x75E71AC0395D72EA2053aca39bE960F0D6a4226C",
+    "blockedWorker": "0x2fE69F5083B3Ba822De5399fF984b7f7B44780dC",
+    "taskArbiter": "0xD4B367c49a64e3378d70Eb18E0DbcD541ABBfe51",
+    "defaultArbiter": "0xC7435EF46a56F74DF7b46117D08B3060f0B71607",
+    "feeRecipient": "0x4Ce9042cc322375c14c3253fa5381C4b4Ad94b38",
+    "altRecipient": "0xc529c4e2aA263599e0546EE068D3d96De957811D",
+    "poster": "0xDadFaBCd87A5e98313d6DBC05958d7572d647f84"
+  },
+  "constructor": {
+    "feeBps": 50,
+    "reviewWindowSeconds": 90,
+    "mainnetEnabled": false
+  },
+  "transactions": {
+    "fund_workerA": {
+      "tx": "0xee6c8d8a7877cfa1bf97be7f183c8981d8ced0acd6e4b9159e9eb67b68dd7b13",
+      "gasUsed": 21000,
+      "explorer": "https://sepolia.basescan.org/tx/0xee6c8d8a7877cfa1bf97be7f183c8981d8ced0acd6e4b9159e9eb67b68dd7b13"
+    },
+    "fund_workerB": {
+      "tx": "0x2c14d0eb2c4fd565238ec08a12e2363a8adb84ce8c7bc4a5aa381ab1aee0171e",
+      "gasUsed": 21000,
+      "explorer": "https://sepolia.basescan.org/tx/0x2c14d0eb2c4fd565238ec08a12e2363a8adb84ce8c7bc4a5aa381ab1aee0171e"
+    },
+    "fund_blockedWorker": {
+      "tx": "0xf601cf42a19ccc1e58f68e7090b3e66f58dc07f09f1c608036ae8402453ca76e",
+      "gasUsed": 21000,
+      "explorer": "https://sepolia.basescan.org/tx/0xf601cf42a19ccc1e58f68e7090b3e66f58dc07f09f1c608036ae8402453ca76e"
+    },
+    "fund_taskArbiter": {
+      "tx": "0x1e8e2e31abcf3059a1f2ce3abfcb095913061f2fa6cdc521688078f12afb5dde",
+      "gasUsed": 21000,
+      "explorer": "https://sepolia.basescan.org/tx/0x1e8e2e31abcf3059a1f2ce3abfcb095913061f2fa6cdc521688078f12afb5dde"
+    },
+    "fund_defaultArbiter": {
+      "tx": "0xf22925ca0a67bb22a2e16c28e517beb29218f5a493bc06245f2f171a16088d8a",
+      "gasUsed": 21000,
+      "explorer": "https://sepolia.basescan.org/tx/0xf22925ca0a67bb22a2e16c28e517beb29218f5a493bc06245f2f171a16088d8a"
+    },
+    "fund_feeRecipient": {
+      "tx": "0xcb0ca3f2a210f7ee005221f5902b7a05467803cc8e8bb44f24c9028479351012",
+      "gasUsed": 21000,
+      "explorer": "https://sepolia.basescan.org/tx/0xcb0ca3f2a210f7ee005221f5902b7a05467803cc8e8bb44f24c9028479351012"
+    },
+    "deploy_mock_usdc": {
+      "tx": "0x05749bcfafd41159ad58694754a78eaf55fd804c31a221d65a28181c6a7bfef5",
+      "gasUsed": 736652,
+      "explorer": "https://sepolia.basescan.org/tx/0x05749bcfafd41159ad58694754a78eaf55fd804c31a221d65a28181c6a7bfef5"
+    },
+    "deploy_escrow_v04": {
+      "tx": "0x670fb14a0698890410334e89b0819158ba0b9d7f3676789e100f46c2efd264bb",
+      "gasUsed": 2810451,
+      "explorer": "https://sepolia.basescan.org/tx/0x670fb14a0698890410334e89b0819158ba0b9d7f3676789e100f46c2efd264bb"
+    },
+    "mint_mock_usdc": {
+      "tx": "0xf6f52eebb07846fcdae8bfbeaa2956f5db1e18c5fce5b469d36c11be02c6cf88",
+      "gasUsed": 72427,
+      "explorer": "https://sepolia.basescan.org/tx/0xf6f52eebb07846fcdae8bfbeaa2956f5db1e18c5fce5b469d36c11be02c6cf88"
+    },
+    "approve_escrow": {
+      "tx": "0x48b7a3ab43063e87be39c2b3d31e9daea420ba5870ed41b5fd7306b34c4e1e76",
+      "gasUsed": 45909,
+      "explorer": "https://sepolia.basescan.org/tx/0x48b7a3ab43063e87be39c2b3d31e9daea420ba5870ed41b5fd7306b34c4e1e76"
+    },
+    "bounty_post": {
+      "tx": "0xbd95ae0a8365321d2414c53c5f0b89b9d91fe077eab0d20f1c64d44b7c1d2d3e",
+      "gasUsed": 206605,
+      "explorer": "https://sepolia.basescan.org/tx/0xbd95ae0a8365321d2414c53c5f0b89b9d91fe077eab0d20f1c64d44b7c1d2d3e"
+    },
+    "bounty_proposal_workerA": {
+      "tx": "0xc63ebca15ecf1412ec7995aac29f228090507140bdc88c7aeb2dc49557686363",
+      "gasUsed": 75899,
+      "explorer": "https://sepolia.basescan.org/tx/0xc63ebca15ecf1412ec7995aac29f228090507140bdc88c7aeb2dc49557686363"
+    },
+    "bounty_proposal_workerB": {
+      "tx": "0xca094e14682892dd0a4b8ac7cf1ad825d465cea8aed9fc373c96a202fdaea20b",
+      "gasUsed": 58799,
+      "explorer": "https://sepolia.basescan.org/tx/0xca094e14682892dd0a4b8ac7cf1ad825d465cea8aed9fc373c96a202fdaea20b"
+    },
+    "bounty_proposal_workerB_replace": {
+      "tx": "0x81120ec17d3c63aaa5dea40391aa30c4af15d95f5b77178e7f9e7dd7bb4028e9",
+      "gasUsed": 36586,
+      "explorer": "https://sepolia.basescan.org/tx/0x81120ec17d3c63aaa5dea40391aa30c4af15d95f5b77178e7f9e7dd7bb4028e9"
+    },
+    "bounty_select_workerB": {
+      "tx": "0x07179ff1aeb3e69cde08eaa6e6ca2a441459f80c4c07499f677d64399454f01f",
+      "gasUsed": 80522,
+      "explorer": "https://sepolia.basescan.org/tx/0x07179ff1aeb3e69cde08eaa6e6ca2a441459f80c4c07499f677d64399454f01f"
+    },
+    "bounty_accept": {
+      "tx": "0xe2f87bfb9f420a7e9814448ec415e2fe7eecadd5f9fdb2f80d48580aafd1c1ce",
+      "gasUsed": 110174,
+      "explorer": "https://sepolia.basescan.org/tx/0xe2f87bfb9f420a7e9814448ec415e2fe7eecadd5f9fdb2f80d48580aafd1c1ce"
+    },
+    "bounty_claim_self_partial": {
+      "tx": "0x322cd8791b715c9df919dd7751c0540fef0085fca39c356ff14b9eda853b448f",
+      "gasUsed": 74341,
+      "explorer": "https://sepolia.basescan.org/tx/0x322cd8791b715c9df919dd7751c0540fef0085fca39c356ff14b9eda853b448f"
+    },
+    "bounty_claim_to_alternate": {
+      "tx": "0xbe57276a5d182cbdea41c3fd287355cb8ddfaaeb3886de23a80fe8ec3c75d794",
+      "gasUsed": 69541,
+      "explorer": "https://sepolia.basescan.org/tx/0xbe57276a5d182cbdea41c3fd287355cb8ddfaaeb3886de23a80fe8ec3c75d794"
+    },
+    "dispute_post_assign": {
+      "tx": "0xed28cd4a2ef4208c8da396acd7aa6137bd6e5e3f18b808654801c1790fb69537",
+      "gasUsed": 232221,
+      "explorer": "https://sepolia.basescan.org/tx/0xed28cd4a2ef4208c8da396acd7aa6137bd6e5e3f18b808654801c1790fb69537"
+    },
+    "dispute_submit": {
+      "tx": "0x9cf564629d2f03740d8cb759c4c507dea83e2f1ea6f92e477e749d6fba61049c",
+      "gasUsed": 56892,
+      "explorer": "https://sepolia.basescan.org/tx/0x9cf564629d2f03740d8cb759c4c507dea83e2f1ea6f92e477e749d6fba61049c"
+    },
+    "dispute_open": {
+      "tx": "0x03882f337632fbbde991816e4e953072ef758c5e61ad650a20bc1c7c47762b03",
+      "gasUsed": 56667,
+      "explorer": "https://sepolia.basescan.org/tx/0x03882f337632fbbde991816e4e953072ef758c5e61ad650a20bc1c7c47762b03"
+    },
+    "dispute_resolve_task_arbiter": {
+      "tx": "0x4e6a889627c249049adc27cfa6ff0b292b2df06758e8b3c39d7c3b8f1ecfff0e",
+      "gasUsed": 103398,
+      "explorer": "https://sepolia.basescan.org/tx/0x4e6a889627c249049adc27cfa6ff0b292b2df06758e8b3c39d7c3b8f1ecfff0e"
+    },
+    "blocked_post_assign": {
+      "tx": "0x41c43c574ec144b6ce94819f08746b01ba2526c49015f679c9b666f057531a33",
+      "gasUsed": 212081,
+      "explorer": "https://sepolia.basescan.org/tx/0x41c43c574ec144b6ce94819f08746b01ba2526c49015f679c9b666f057531a33"
+    },
+    "blocked_submit": {
+      "tx": "0xfc71e091a510683f424d24c122d603db0d0f793b2a740e51dc6642967513d9e3",
+      "gasUsed": 56892,
+      "explorer": "https://sepolia.basescan.org/tx/0xfc71e091a510683f424d24c122d603db0d0f793b2a740e51dc6642967513d9e3"
+    },
+    "blocked_set_blocklist": {
+      "tx": "0xe8ca7f5ef123bbaa69a65a77acfeb0809e5ea3b63e6b70cecd3ae8eeae0a28ad",
+      "gasUsed": 47645,
+      "explorer": "https://sepolia.basescan.org/tx/0xe8ca7f5ef123bbaa69a65a77acfeb0809e5ea3b63e6b70cecd3ae8eeae0a28ad"
+    },
+    "blocked_finalize_by_workerA": {
+      "tx": "0x3258df734f48f1a01400391c6dbac456f210842d63ffdd10c58de1814aff4dcc",
+      "gasUsed": 76863,
+      "explorer": "https://sepolia.basescan.org/tx/0x3258df734f48f1a01400391c6dbac456f210842d63ffdd10c58de1814aff4dcc"
+    },
+    "blocked_claimFor_relay": {
+      "tx": "0xbf8543789107a32792e22575bd0195813f791657cb115c9a5d861d920ad85f58",
+      "gasUsed": 81066,
+      "explorer": "https://sepolia.basescan.org/tx/0xbf8543789107a32792e22575bd0195813f791657cb115c9a5d861d920ad85f58"
+    },
+    "refund_post_assign": {
+      "tx": "0x673ea14ee6e31106e26114e04b2bf437d913662babfdf78f5e42d458eb8fa4fd",
+      "gasUsed": 212081,
+      "explorer": "https://sepolia.basescan.org/tx/0x673ea14ee6e31106e26114e04b2bf437d913662babfdf78f5e42d458eb8fa4fd"
+    },
+    "ignored_bounty_post": {
+      "tx": "0x92896673e19859ce76f4bbbf39f81ff35f2f1883ea20857621ae841cc125ca1c",
+      "gasUsed": 172405,
+      "explorer": "https://sepolia.basescan.org/tx/0x92896673e19859ce76f4bbbf39f81ff35f2f1883ea20857621ae841cc125ca1c"
+    },
+    "ignored_bounty_proposal": {
+      "tx": "0xb9efe4bac0308ba4e4bea44777e25ec0aaba8b8511fe7b7ea2e2e5abfa7128e6",
+      "gasUsed": 75899,
+      "explorer": "https://sepolia.basescan.org/tx/0xb9efe4bac0308ba4e4bea44777e25ec0aaba8b8511fe7b7ea2e2e5abfa7128e6"
+    },
+    "refund_after_deadline": {
+      "tx": "0x3f80e8db64dd537a976309f6fb5d03db7f5d0bc7f06c04dfb15ecfaa9440c33a",
+      "gasUsed": 50712,
+      "explorer": "https://sepolia.basescan.org/tx/0x3f80e8db64dd537a976309f6fb5d03db7f5d0bc7f06c04dfb15ecfaa9440c33a"
+    },
+    "ignored_bounty_refund": {
+      "tx": "0x031785a49b2d8a29eb4d9141780691ac524ac99dcc7431cc22d8ed27f3c94338",
+      "gasUsed": 46629,
+      "explorer": "https://sepolia.basescan.org/tx/0x031785a49b2d8a29eb4d9141780691ac524ac99dcc7431cc22d8ed27f3c94338"
+    },
+    "open_post": {
+      "tx": "0x275b1038e278750cbdac9750572bee68dee5068c6378dfe3ca76a07ea6bd80f4",
+      "gasUsed": 189599,
+      "explorer": "https://sepolia.basescan.org/tx/0x275b1038e278750cbdac9750572bee68dee5068c6378dfe3ca76a07ea6bd80f4"
+    },
+    "open_claimTask": {
+      "tx": "0xbf5a71d93921afb98fdfdba168f62957330e4e6a5de9542fb15f610b1d56bd23",
+      "gasUsed": 56069,
+      "explorer": "https://sepolia.basescan.org/tx/0xbf5a71d93921afb98fdfdba168f62957330e4e6a5de9542fb15f610b1d56bd23"
+    },
+    "open_submit": {
+      "tx": "0x08130c86033533f7c535e5425e0bfc99a2380c7b0c7ae3a31703598f596f3c65",
+      "gasUsed": 56892,
+      "explorer": "https://sepolia.basescan.org/tx/0x08130c86033533f7c535e5425e0bfc99a2380c7b0c7ae3a31703598f596f3c65"
+    },
+    "open_dispute": {
+      "tx": "0x8e5a54935967ee2d8a43fdb880f0f64eddf79c8995bf0fcb038a2f8042ad75dd",
+      "gasUsed": 56667,
+      "explorer": "https://sepolia.basescan.org/tx/0x8e5a54935967ee2d8a43fdb880f0f64eddf79c8995bf0fcb038a2f8042ad75dd"
+    },
+    "open_resolve_zero_share": {
+      "tx": "0xc6b34dd35057d5ee066e3456adf876217c2d749cd8f496be5b065f037b8f0eba",
+      "gasUsed": 54759,
+      "explorer": "https://sepolia.basescan.org/tx/0xc6b34dd35057d5ee066e3456adf876217c2d749cd8f496be5b065f037b8f0eba"
+    },
+    "poster_claim_refunds": {
+      "tx": "0xcca70105b63e7d34162c4618747c0e2af5499c115c74b67b4ae5bdae1a9799fe",
+      "gasUsed": 52441,
+      "explorer": "https://sepolia.basescan.org/tx/0xcca70105b63e7d34162c4618747c0e2af5499c115c74b67b4ae5bdae1a9799fe"
+    },
+    "workerA_claim": {
+      "tx": "0x32e4139e525c79ddb91e1f712407ba462189157ef5b55b2420ff92636471cd8b",
+      "gasUsed": 69541,
+      "explorer": "https://sepolia.basescan.org/tx/0x32e4139e525c79ddb91e1f712407ba462189157ef5b55b2420ff92636471cd8b"
+    },
+    "fee_recipient_claim": {
+      "tx": "0xc60145aa7bbac2307bde72d071a5d893833796657fc9e015949c18e85a962f9f",
+      "gasUsed": 61713,
+      "explorer": "https://sepolia.basescan.org/tx/0xc60145aa7bbac2307bde72d071a5d893833796657fc9e015949c18e85a962f9f"
+    }
+  },
+  "finalState": {
+    "totalEscrowed": 0,
+    "claimableTotal": 0,
+    "escrow_usdc_balance": 0,
+    "poster_usdc": 965000000,
+    "workerA_usdc": 4975000,
+    "workerB_usdc": 5000000,
+    "altRecipient_usdc": 24850000,
+    "feeRecipient_usdc": 175000,
+    "blockedWorker_usdc": 0,
+    "eoa_eth_balance": "0.003435647397746228"
+  }
+}

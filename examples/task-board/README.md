@@ -75,12 +75,14 @@ nextTaskId        5 -> tasks 1..4
 #1  Accepted           0 USDC  deadline 2026-12-04 08:48 UTC  poster 0xbfca…faaa  worker 0xbea0…4615
 
 decoded 4 task(s) with 2 batched RPC request(s); 0 with non-zero amount
+layout guard   ok — a 13-word (v0.4) payload is refused
 PASS
 ```
 
 The check fails (non-zero exit) if `VERSION` is not `SICEscrow-*`, if `feeBps` is
-implausible, or if any task does not decode into a valid address, known status and a
-plausible deadline. That makes it usable as a CI gate, not just a screenshot.
+implausible, if any task does not decode into a valid address, known status and a
+plausible deadline, or if a wider `Task` struct is quietly accepted. That makes it
+usable as a CI gate, not just a screenshot.
 
 ## Known limitation, stated up front
 

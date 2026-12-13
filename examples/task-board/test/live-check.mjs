@@ -1,6 +1,6 @@
 // Live check against Base mainnet. Read-only: no keys, no writes, no state.
 // Usage: node test/live-check.mjs      (exit code 0 = contract reachable and decoded correctly)
-import { fetchBoard, STATUS, formatUsdc, utc, short, DEFAULT_RPCS } from "../app.js";
+import { fetchBoard, decodeTask, STATUS, formatUsdc, utc, short, DEFAULT_RPCS } from "../app.js";
 
 const fail = (msg) => {
   console.error("FAIL:", msg);
@@ -39,4 +39,14 @@ for (const t of board.tasks) {
 const escrowed = board.tasks.filter((t) => t.amount > 0n).length;
 console.log("");
 console.log(`decoded ${board.tasks.length} task(s) with ${board.requests} batched RPC request(s); ${escrowed} with non-zero amount`);
+
+// Guard: a v0.4-shaped reply (13 words) must be refused, not silently mislabelled.
+try {
+  decodeTask(1, "0x" + "00".repeat(32 * 13)); // 13 words = 32 bytes each
+  fail("decodeTask accepted a 13-word payload — the v0.4 layout guard is dead");
+} catch (e) {
+  if (!/13 words/.test(e.message)) fail(`guard fired with an unhelpful message: ${e.message}`);
+  console.log("layout guard   ok — a 13-word (v0.4) payload is refused");
+}
+
 console.log("PASS");

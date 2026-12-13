@@ -21,6 +21,10 @@ export const STATUS = [
 
 export const OPEN_STATUSES = new Set([1, 2, 3, 4]); // Open, Assigned, Submitted, Disputed
 
+// v0.3.0 SICEscrow.Task = 11 static ABI words. v0.4 inserts taskArbiter, so a wider
+// struct is a layout change, not a cosmetic one — decodeTask refuses it loudly.
+export const TASK_WORDS = 11;
+
 export const DEFAULT_RPCS = [
   "https://mainnet.base.org",
   "https://base-rpc.publicnode.com",
@@ -46,6 +50,13 @@ export function decodeString(hex) {
 }
 
 export function decodeTask(taskId, hex) {
+  const words = (hex.length - 2) / 64;
+  if (words !== TASK_WORDS) {
+    throw new Error(
+      `getTask returned ${words} words; this build decodes v0.3.0's ${TASK_WORDS} ` +
+        `(v0.4 adds taskArbiter — set TASK_WORDS and the field offsets to match)`,
+    );
+  }
   const w = (i) => word(hex, i);
   return {
     id: taskId,

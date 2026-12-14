@@ -29,10 +29,13 @@ import {
   getAddress,
   http,
   isAddress,
+  parseEventLogs,
   type Address,
+  type Hash,
   type Hex,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { sicEscrowAbi } from "../../sdk/src/abi.ts";
 import { createSicClient, type SicClient } from "../../sdk/src/client.ts";
 import { formatUnitsExact } from "../../sdk/src/format.ts";
 import { ANVIL } from "../../sdk/scripts/anvilAccounts.ts";
@@ -183,6 +186,8 @@ async function printDryRun(rpcUrl: string, rpcWasExplicit: boolean, amount: bigi
   console.log("    6. wait out the review window (local Anvil: evm_increaseTime), then");
   console.log("       worker.finalizeTask(taskId)                           -> status Accepted, worker paid amount - fee");
   console.log("");
+  console.log("Every step asserts exact poster/worker/fee/escrow balance deltas, and each");
+  console.log("settlement receipt is decoded to prove TaskAccepted vs TaskFinalized.");
   console.log("Base mainnet (8453) is refused unless SIC_MAINNET=true. Keys are never printed.");
   console.log("Dry run OK.");
 }
@@ -193,6 +198,115 @@ async function statusLine(client: SicClient, taskId: bigint, expected: string): 
   if (task.statusName !== expected) {
     throw new Error(`Task ${taskId} status is ${task.statusName}, expected ${expected}.`);
   }
+}
+
+type Party = { label: string; address: Address };
+type BalanceSnapshot = Map<string, bigint>;
+
+/** Read every party balance once, keyed by address so shared addresses merge. */
+async function snapshotBalances(client: SicClient, parties: Party[]): Promise<BalanceSnapshot> {
+  const snapshot: BalanceSnapshot = new Map();
+  for (const party of parties) {
+    const key = party.address.toLowerCase();
+    if (!snapshot.has(key)) snapshot.set(key, await client.balanceOf(party.address));
+  }
+  return snapshot;
+}
+
+function signedFmt(delta: bigint): string {
+  if (delta === 0n) return "0 USDC";
+  return `${delta > 0n ? "+" : "-"}${fmt(delta > 0n ? delta : -delta)}`;
+}
+
+/**
+ * Assert the exact balance delta of one step for poster, worker, fee
+ * recipient and escrow. Expected deltas are aggregated per address first,
+ * so the check stays correct even if two roles share one address.
+ */
+async function assertStepDeltas(
+  client: SicClient,
+  parties: Party[],
+  before: BalanceSnapshot,
+  expected: Array<{ party: Party; delta: bigint }>,
+  label: string,
+): Promise<BalanceSnapshot> {
+  const after = await snapshotBalances(client, parties);
+  const expectedByAddress = new Map<string, bigint>();
+  for (const { party, delta } of expected) {
+    const key = party.address.toLowerCase();
+    expectedByAddress.set(key, (expectedByAddress.get(key) ?? 0n) + delta);
+  }
+  const parts: string[] = [];
+  for (const party of parties) {
+    const key = party.address.toLowerCase();
+    const actual = (after.get(key) ?? 0n) - (before.get(key) ?? 0n);
+    const want = expectedByAddress.get(key) ?? 0n;
+    parts.push(`${party.label} ${signedFmt(actual)}`);
+    if (actual !== want) {
+      throw new Error(
+        `${label}: ${party.label} balance delta is ${signedFmt(actual)}, expected ${signedFmt(want)}.`,
+      );
+    }
+  }
+  console.log(`     PASS  ${label} deltas: ${parts.join(", ")}`);
+  return after;
+}
+
+/**
+ * Decode the settlement event from the transaction receipt and assert it is
+ * exactly the expected one. acceptTask must emit TaskAccepted and not
+ * TaskFinalized; finalizeTask must emit TaskFinalized (with its caller) and
+ * not TaskAccepted. Both settle into the Accepted status, so the event is
+ * the only on-chain record that tells the two paths apart.
+ */
+async function assertSettlementEvent(
+  probe: ReturnType<typeof createPublicClient>,
+  escrow: Address,
+  hash: Hash,
+  expectedEvent: "TaskAccepted" | "TaskFinalized",
+  taskId: bigint,
+  worker: Address,
+  workerNet: bigint,
+  fee: bigint,
+  caller?: Address,
+): Promise<void> {
+  const receipt = await probe.waitForTransactionReceipt({ hash });
+  if (receipt.status !== "success") throw new Error(`Settlement tx reverted: ${hash}`);
+  const logs = parseEventLogs({ abi: sicEscrowAbi, logs: receipt.logs, strict: false }).filter(
+    (log) => log.address.toLowerCase() === escrow.toLowerCase(),
+  );
+  const accepted = logs.filter((log) => log.eventName === "TaskAccepted");
+  const finalized = logs.filter((log) => log.eventName === "TaskFinalized");
+  const mine = expectedEvent === "TaskAccepted" ? accepted : finalized;
+  const other = expectedEvent === "TaskAccepted" ? finalized : accepted;
+  if (mine.length !== 1 || other.length !== 0) {
+    throw new Error(
+      `Expected exactly one ${expectedEvent} and no ${expectedEvent === "TaskAccepted" ? "TaskFinalized" : "TaskAccepted"} ` +
+        `in tx ${hash}; found ${accepted.length} TaskAccepted and ${finalized.length} TaskFinalized.`,
+    );
+  }
+  const args = mine[0].args as {
+    taskId?: bigint;
+    worker?: Address;
+    caller?: Address;
+    workerNet?: bigint;
+    fee?: bigint;
+  };
+  const mismatches: string[] = [];
+  if (args.taskId !== taskId) mismatches.push(`taskId ${args.taskId} != ${taskId}`);
+  if (args.worker?.toLowerCase() !== worker.toLowerCase()) mismatches.push(`worker ${args.worker} != ${worker}`);
+  if (args.workerNet !== workerNet) mismatches.push(`workerNet ${args.workerNet} != ${workerNet}`);
+  if (args.fee !== fee) mismatches.push(`fee ${args.fee} != ${fee}`);
+  if (caller && args.caller?.toLowerCase() !== caller.toLowerCase()) {
+    mismatches.push(`caller ${args.caller} != ${caller}`);
+  }
+  if (mismatches.length > 0) {
+    throw new Error(`${expectedEvent} args mismatch in tx ${hash}: ${mismatches.join("; ")}`);
+  }
+  console.log(
+    `     PASS  ${expectedEvent} decoded from receipt: task ${taskId}, workerNet ${fmt(workerNet)}, fee ${fmt(fee)}` +
+      `${caller ? `, caller ${caller}` : ""}; no ${expectedEvent === "TaskAccepted" ? "TaskFinalized" : "TaskAccepted"} in this tx`,
+  );
 }
 
 async function mintMockUsdcIfNeeded(
@@ -306,6 +420,22 @@ async function runExecute(rpcUrl: string, amount: bigint): Promise<void> {
       `fee recipient ${fmt(treasuryStart)}, escrow ${fmt(escrowStart)}`,
   );
 
+  const posterParty: Party = { label: "poster", address: poster.account };
+  const workerParty: Party = { label: "worker", address: worker.account };
+  const feeParty: Party = { label: "fee recipient", address: config.feeRecipient };
+  const escrowParty: Party = { label: "escrow", address: escrow };
+  const parties = [posterParty, workerParty, feeParty, escrowParty];
+  let balances = await snapshotBalances(poster, parties);
+  const lockDeltas = [
+    { party: posterParty, delta: -amount },
+    { party: escrowParty, delta: amount },
+  ];
+  const settleDeltas = [
+    { party: workerParty, delta: workerNet },
+    { party: feeParty, delta: fee },
+    { party: escrowParty, delta: -amount },
+  ];
+
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 86_400);
 
   console.log("");
@@ -313,12 +443,16 @@ async function runExecute(rpcUrl: string, amount: bigint): Promise<void> {
   const postedA = await poster.postAndAssign(amount, deadline, SPEC_A, worker.account);
   console.log(`  1. poster.postAndAssign -> task ${postedA.taskId}, tx ${postedA.hash}`);
   await statusLine(poster, postedA.taskId, "Assigned");
+  balances = await assertStepDeltas(poster, parties, balances, lockDeltas, "postAndAssign A locks the amount");
   const submittedA = await worker.submitResult(postedA.taskId, RESULT_A);
   console.log(`  2. worker.submitResult -> tx ${submittedA.hash}`);
   await statusLine(poster, postedA.taskId, "Submitted");
+  balances = await assertStepDeltas(poster, parties, balances, [], "submitResult A moves no funds");
   const acceptedA = await poster.acceptTask(postedA.taskId);
   console.log(`  3. poster.acceptTask -> tx ${acceptedA.hash}`);
   await statusLine(poster, postedA.taskId, "Accepted");
+  await assertSettlementEvent(probe, escrow, acceptedA.hash, "TaskAccepted", postedA.taskId, worker.account, workerNet, fee);
+  balances = await assertStepDeltas(poster, parties, balances, settleDeltas, "acceptTask A pays worker and fee");
 
   if (isLocal) {
     console.log("");
@@ -326,9 +460,11 @@ async function runExecute(rpcUrl: string, amount: bigint): Promise<void> {
     const postedB = await poster.postAndAssign(amount, deadline, SPEC_B, worker.account);
     console.log(`  4. poster.postAndAssign -> task ${postedB.taskId}, tx ${postedB.hash}`);
     await statusLine(poster, postedB.taskId, "Assigned");
+    balances = await assertStepDeltas(poster, parties, balances, lockDeltas, "postAndAssign B locks the amount");
     const submittedB = await worker.submitResult(postedB.taskId, RESULT_B);
     console.log(`  5. worker.submitResult -> tx ${submittedB.hash}`);
     await statusLine(poster, postedB.taskId, "Submitted");
+    balances = await assertStepDeltas(poster, parties, balances, [], "submitResult B moves no funds");
     const advance = config.reviewWindow + 1n;
     console.log(`  6. advancing Anvil clock by ${advance} seconds (evm_increaseTime + evm_mine)`);
     await probe.request({ method: "evm_increaseTime" as never, params: [Number(advance)] as never });
@@ -336,7 +472,10 @@ async function runExecute(rpcUrl: string, amount: bigint): Promise<void> {
     const finalizedB = await worker.finalizeTask(postedB.taskId);
     console.log(`     worker.finalizeTask -> tx ${finalizedB.hash}`);
     await statusLine(poster, postedB.taskId, "Accepted");
-    console.log("     (finalizeTask settles into the Accepted status; see TaskFinalized in the contract)");
+    await assertSettlementEvent(
+      probe, escrow, finalizedB.hash, "TaskFinalized", postedB.taskId, worker.account, workerNet, fee, worker.account,
+    );
+    balances = await assertStepDeltas(poster, parties, balances, settleDeltas, "finalizeTask B pays worker and fee");
   } else {
     console.log("");
     console.log(

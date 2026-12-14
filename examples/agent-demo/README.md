@@ -35,7 +35,8 @@ That second command is the whole demo. It installs SDK dependencies and the
 pinned Foundry dependencies on first use, starts Anvil on
 `http://127.0.0.1:18545` (override with `SIC_DEMO_PORT`), deploys, runs,
 prints every step with its transaction hash and the task status read back
-from chain, checks the final balances, and stops Anvil. It exits non-zero
+from chain, asserts the exact balance delta of every step, decodes each
+settlement receipt, checks the final balances, and stops Anvil. It exits non-zero
 if any status or balance check fails.
 
 Expected shape of a passing execute run (hashes and addresses will differ):
@@ -53,6 +54,8 @@ Task A: post-and-assign, submit, accept
      task 1 status: Submitted (expected Submitted)
   3. poster.acceptTask -> tx 0x...
      task 1 status: Accepted (expected Accepted)
+     PASS  TaskAccepted decoded from receipt: task 1, workerNet 4.975000 USDC, fee 0.025000 USDC; no TaskFinalized in this tx
+     PASS  acceptTask A pays worker and fee deltas: poster 0 USDC, worker +4.975000 USDC, fee recipient +0.025000 USDC, escrow -5.000000 USDC
 
 Task B: post-and-assign, submit, finalize after the review window
   ...
@@ -63,6 +66,29 @@ Task B: post-and-assign, submit, finalize after the review window
 
 Agent demo passed.
 ```
+
+## What is asserted, step by step
+
+Final balances alone can hide a wrong intermediate state, so every step is
+reconciled on its own. After each transaction the demo reads the poster,
+worker, fee recipient and escrow balances and asserts the exact delta:
+
+| Step | Poster | Worker | Fee recipient | Escrow |
+| --- | --- | --- | --- | --- |
+| `postAndAssign` | -amount | 0 | 0 | +amount |
+| `submitResult` | 0 | 0 | 0 | 0 |
+| `acceptTask` / `finalizeTask` | 0 | +(amount - fee) | +fee | -amount |
+
+Deltas are aggregated per address before comparing, so the assertions stay
+correct even if two roles share one address. Any mismatch exits non-zero
+with the step, party, actual and expected delta.
+
+The two settlement paths both land in the `Accepted` status, so status
+alone cannot tell them apart. The demo therefore decodes the settlement
+receipt logs with the SDK ABI and asserts that `acceptTask` emitted exactly
+one `TaskAccepted` (matching task id, worker, workerNet and fee) and no
+`TaskFinalized`, while `finalizeTask` emitted exactly one `TaskFinalized`
+(same fields, plus the caller) and no `TaskAccepted`.
 
 ## Safety defaults
 

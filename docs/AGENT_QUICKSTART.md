@@ -20,12 +20,24 @@ The server also refuses a task above `SIC_MCP_MAX_TASK_USDC` (default 5 USDC). T
 
 ## Set up
 
+Needs Node.js 20+ (and [Foundry](https://book.getfoundry.sh/getting-started/installation) if you run the local Anvil deploy/demo).
+
 ```bash
+# 0. From the repository root (installs lib/forge-std and lib/openzeppelin-contracts; needs git + network)
+make deps
+
+# 1. Install SDK dependencies
 cd sdk
 npm install
 ```
 
-Try it on a local Anvil or on Base Sepolia before Base mainnet. `README.md` shows how to deploy locally (`script/demo.sh`) and on Base Sepolia.
+Try it on a local Anvil or on Base Sepolia before Base mainnet:
+
+```bash
+chmod +x script/demo.sh && ./script/demo.sh
+```
+
+See `README.md` for manual deploy steps and Base Sepolia instructions.
 
 | Network | `SIC_RPC_URL` | `SIC_USDC_ADDRESS` | Extra |
 | --- | --- | --- | --- |

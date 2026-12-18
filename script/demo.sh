@@ -21,6 +21,11 @@ for cmd in forge anvil cast node npm; do
   fi
 done
 
+if [[ ! -d lib/forge-std || ! -d lib/openzeppelin-contracts ]]; then
+  echo "Missing Foundry dependencies under lib/ (forge-std / openzeppelin-contracts). Run 'make deps' first." >&2
+  exit 1
+fi
+
 if timeout 1 bash -c "echo >/dev/tcp/127.0.0.1/${PORT}" 2>/dev/null; then
   echo "Port ${PORT} is already in use." >&2
   exit 1

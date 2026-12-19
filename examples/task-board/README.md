@@ -19,9 +19,12 @@ so the browser can load ES modules. No build, backend, packages, keys or trackin
 ## Deploy
 
 Copy `index.html`, `mark.svg`, `board.css`, `app.mjs` and `board.mjs`
-to the same directory on a static host. For GitHub Pages, put these files at
-the root of a publishing branch, then select that branch and `/ (root)` under
-**Settings → Pages → Deploy from a branch**. All asset paths are relative.
+to the same directory on a static host. All asset paths are relative.
+
+The board is published at <https://siccfo.github.io/sic-escrow/> by
+[`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). The workflow
+runs the board tests, then deploys these five files to GitHub Pages on every
+push to `main` that changes the board.
 
 ## What the numbers mean
 

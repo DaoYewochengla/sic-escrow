@@ -50,6 +50,29 @@ npm install
 npm test            # needs Foundry (anvil on PATH) and a prior `forge build` at the repo root; local Anvil only
 ```
 
+### Install from npm (one command with npx)
+
+`sic-escrow-mcp` is published on npm: https://www.npmjs.com/package/sic-escrow-mcp. No clone needed. Add this to Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`), or any stdio MCP client:
+
+```json
+{
+  "mcpServers": {
+    "sic": {
+      "command": "npx",
+      "args": ["-y", "sic-escrow-mcp"],
+      "env": {
+        "SIC_RPC_URL": "https://mainnet.base.org",
+        "SIC_ESCROW_ADDRESS": "0x6a156bb17046cb941b79ac7691b242163f98a472",
+        "SIC_USDC_ADDRESS": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "SIC_MAINNET": "true",
+        "SIC_MCP_ALLOW_WRITES": "false",
+        "SIC_MCP_MAX_TASK_USDC": "5"
+      }
+    }
+  }
+}
+```
+
 ### Install from a GitHub Release (.mcpb)
 
 No clone or npm needed. Download [sic-escrow-mcp-0.1.0.mcpb](https://github.com/siccfo/sic-escrow/releases/download/v0.1.0/sic-escrow-mcp-0.1.0.mcpb) from the [v0.1.0 release](https://github.com/siccfo/sic-escrow/releases/tag/v0.1.0) and open it in an MCPB-compatible client such as Claude Desktop. It bundles its dependencies and needs Node 20 or newer. The install form pre-fills the Base mainnet addresses, keeps writes off, and leaves the private key empty (read-only). SHA-256: `e202091f2fbf6bcb1a3157f25448a994295b0df4102d621627c3bd1642ae5652`. The server is also listed in the Official MCP Registry as `io.github.siccfo/sic-escrow-mcp`.
